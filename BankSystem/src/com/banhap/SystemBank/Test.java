@@ -9,7 +9,7 @@ public class Test {
     public static void main(String[] args) {
 
         ArtPrinting artPrinting = new ArtPrinting();
-        artPrinting.printWord("PrintPrintPrint");
+        artPrinting.printWord("SystemBank");
 
         Random random = new Random();
         Account a1 = new Account(1001, 1000);
@@ -63,6 +63,7 @@ public class Test {
 
         Client regular1 = new RegularClient(111,"Cohen","Avi");
         regular1.addAccount(a1);
+        regular1.withdraw(a1, 50);
         regular1.addAccount(a2);
         regular1.addAccount(a3);
         regular1.addAccount(a4);

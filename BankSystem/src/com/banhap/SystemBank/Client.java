@@ -93,9 +93,9 @@ public abstract  class Client {
                 WriteToLog(account.getAccountId(),"There is no space for new account", 0 );
                 return;
             }
-            accounts.add(account);
-            WriteToLog(account.getAccountId(),String.format("Account %s added successfully", account.getAccountId()), account.getBalance() );
         }
+        accounts.add(account);
+        WriteToLog(account.getAccountId(),String.format("Account %s added successfully", account.getAccountId()), account.getBalance() );
     }
 
     public void  removeAccount(Account account){
@@ -123,34 +123,46 @@ public abstract  class Client {
             WriteToLog(account.getAccountId(),String.format("Account id %s does not exist", account.getAccountId()), account.getBalance());
             return;
         }
-        account.setBalance(account.getBalance() + amount - calculateCommission(amount, this.commissionRate));
-
-        Bank.getInstance().updateTotalCommission(this.commissionRate);
-
+        double accountCommission = calculateCommission(amount, this.commissionRate);
+        account.setBalance(account.getBalance() + amount - accountCommission);
+        Bank.updateTotalCommission(accountCommission);
     }
 
     public void withdraw(Account account, double amount){
-
-        double accountCommission = calculateCommission(amount, this.commissionRate);
 
         if (findAccountById(account.getAccountId()) == null){
             WriteToLog(account.getAccountId(),String.format("Account id %s does not exist", account.getAccountId()), account.getBalance());
             return;
         }
 
+        double accountCommission = calculateCommission(amount, this.commissionRate);
+
         if (account.getBalance() - (amount + accountCommission) < 0){
             WriteToLog(account.getAccountId(),String.format("No overdraft for account id %s", account.getAccountId()), account.getBalance());
             return;
         }
+
         for (Account currentAccount:accounts) {
             if (currentAccount.equals(account)) {
-                account.setBalance(amount + accountCommission);
+                account.setBalance(account.getBalance() - (amount + accountCommission));
+                Bank.updateTotalCommission(accountCommission);
                 WriteToLog(account.getAccountId(), String.format("withdraw successfully for account id %d", account.getAccountId()), account.getBalance());
                 return;
             }
         }
     }
+    public void autoUpdateAccounts() {
+        System.out.println("Before");
+        System.out.println(accounts);
 
+        for (Account acc : accounts) {
+            double interest = acc.getBalance() * interestRate / 100;
+            acc.setBalance(acc.getBalance() + interest);
+            WriteToLog(acc.getAccountId(), "Interest Update", acc.getBalance());
+        }
+        System.out.println("After");
+        System.out.println(accounts);
+    }
     public String getFullName(){
         return String.format(" %s %s ", getFirstName(), getLastName());
     }
