@@ -1,23 +1,19 @@
-package com.banhap.phase_1;
+package com.banhap.SystemBank;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public final class Logger {
+public class Logger {
 
-    private static Logger instance;
+    private static Logger instance = new Logger();
 
-    private final static List<Log> logs = new ArrayList<>();
+    private static final  List<Log> logs = new ArrayList<>();
 
     private Logger(){
         System.out.println("Logger created a first times");
     }
 
     public static Logger getInstance(){
-
-        if (instance == null){
-            instance = new Logger();
-        }
         return instance;
     }
 

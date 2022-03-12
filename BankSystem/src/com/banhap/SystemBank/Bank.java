@@ -1,13 +1,14 @@
-package com.banhap.phase_1;
+package com.banhap.SystemBank;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
-public final class Bank {
+public class Bank {
 
     private static Bank instance;
     private final int MAX_SIZE = 100;
-    private String name;
+    private String name = "John Bryce Bank";
     List<Client> clientsList = new ArrayList<>();
     static double  totalCommission;
 
@@ -25,15 +26,12 @@ public final class Bank {
             System.out.println(Constants.CLIENT_ALREADY_EXIST);
             return;
         }
-
         if (clientsList.size() > MAX_SIZE){
             System.out.println("there is no space for new client");
             return;
         }
-
         clientsList.add(newClient);
-        WriteToLog(newClient.getIdClient(), "Client added", newClient.getFortune());
-
+        WriteToLog(newClient.getIdClient(), String.format("Client %s added",newClient.getFullName()), newClient.getFortune());
     }
 
     public void removeClient(Client client){
@@ -41,45 +39,53 @@ public final class Bank {
             System.out.println(Constants.CLIENT_DOES_NOT_EXISTS);
             return;
         }
-
         clientsList.remove(client);
         WriteToLog(client.getIdClient(), "Client removed", client.getFortune());
     }
 
 
     public Client findClientById(int clientId){
-        System.out.println(Constants.NOT_IMPLEMENTED_YET);
+        List<Client> clientList = clientsList.stream().filter(client -> (client.getIdClient() == clientId)).collect(Collectors.toList());
+        for (Client client: clientList) {
+            return client;
+        }
         return null;
     }
 
     public List<Client> getClients(){
-        System.out.println(Constants.NOT_IMPLEMENTED_YET);
-        return null;
+        return clientsList;
     }
 
     public double getFortune(){
         System.out.println(Constants.NOT_IMPLEMENTED_YET);
-        return 0;
+        int sum = 0;
+        for (Client client : clientsList) {
+            if (client != null) {
+                sum += client.getFortune();
+            }
+        }
+        return sum;
     }
 
     public String getName(){
-        System.out.println(Constants.NOT_IMPLEMENTED_YET);
-        return "Not implement yet";
+        return name;
     }
 
     public static double getTotalCommission(){
+        System.out.println("getTotalCommission");
         System.out.println(Constants.NOT_IMPLEMENTED_YET);
-        return 0;
+        return totalCommission;
     }
 
     public void startAccountUpdater(){
-
+        System.out.println("startAccountUpdater");
         System.out.println(Constants.NOT_IMPLEMENTED_YET);
 
     }
 
-    public static void updateTotalCommission(double totalCommission){
-        System.out.println(Constants.NOT_IMPLEMENTED_YET);
+    public static void updateTotalCommission(double commission){
+        System.out.println("updateTotalCommission");
+        totalCommission +=commission;
     }
 
     @Override
@@ -98,9 +104,9 @@ public final class Bank {
     }
 
     private void WriteToLog(int accountId, String messageLog, double balance) {
-        Logger.getInstance();
+
         Log log = new Log(accountId, messageLog, balance);
-        Logger.addLog(log);
+        Logger.getInstance().addLog(log);
     }
 
 }
