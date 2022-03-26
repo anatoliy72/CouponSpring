@@ -1,4 +1,10 @@
-package com.banhap.SystemBank;
+package com.banhap.SystemBank.Bank;
+
+import com.banhap.SystemBank.Beans.AutoUpdater;
+import com.banhap.SystemBank.Client.Client;
+import com.banhap.SystemBank.Constants.Constants;
+import com.banhap.SystemBank.Logger.Log;
+import com.banhap.SystemBank.Logger.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,7 +12,7 @@ import java.util.stream.Collectors;
 
 public class Bank {
 
-    private static Bank instance;
+    private static Bank instance = null;
     private final int MAX_SIZE = 100;
     private String name = "John Bryce Bank";
     List<Client> clientsList = new ArrayList<>();
@@ -15,7 +21,11 @@ public class Bank {
 
     public static Bank getInstance() {
         if (instance == null){
-            instance = new Bank();
+            synchronized (Bank.class) {
+                if (instance == null) {
+                    instance = new Bank();
+                }
+            }
         }
         return instance;
     }
@@ -57,7 +67,6 @@ public class Bank {
     }
 
     public double getFortune(){
-        System.out.println(Constants.NOT_IMPLEMENTED_YET);
         int sum = 0;
         for (Client client : clientsList) {
             if (client != null) {
@@ -73,14 +82,13 @@ public class Bank {
 
     public static double getTotalCommission(){
         System.out.println("getTotalCommission");
-        System.out.println(Constants.NOT_IMPLEMENTED_YET);
         return totalCommission;
     }
 
     public void startAccountUpdater(){
         System.out.println("startAccountUpdater");
-        System.out.println(Constants.NOT_IMPLEMENTED_YET);
-
+        Thread thread = new Thread(new AutoUpdater(clientsList));
+        thread.start();
     }
 
     public static void updateTotalCommission(double commission){
@@ -100,7 +108,7 @@ public class Bank {
 
     public void viewLogs(){
         System.out.println("Bank.viewLogs ----->");
-        System.out.println(Constants.NOT_IMPLEMENTED_YET);
+        //System.out.println(Constants.NOT_IMPLEMENTED_YET);
     }
 
     private void WriteToLog(int accountId, String messageLog, double balance) {

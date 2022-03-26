@@ -1,11 +1,11 @@
-package com.banhap.SystemBank;
+package com.banhap.SystemBank.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Logger {
 
-    private static Logger instance = new Logger();
+    private static Logger instance = null;
 
     private static final  List<Log> logs = new ArrayList<>();
 
@@ -14,6 +14,13 @@ public class Logger {
     }
 
     public static Logger getInstance(){
+        if (instance == null){
+            synchronized (Logger.class) {
+                if (instance == null) {
+                    instance = new Logger();
+                }
+            }
+        }
         return instance;
     }
 

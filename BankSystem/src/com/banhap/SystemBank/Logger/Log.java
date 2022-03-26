@@ -1,4 +1,4 @@
-package com.banhap.SystemBank;
+package com.banhap.SystemBank.Logger;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;

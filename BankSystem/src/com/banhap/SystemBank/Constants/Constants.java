@@ -1,4 +1,4 @@
-package com.banhap.SystemBank;
+package com.banhap.SystemBank.Constants;
 
 public class Constants {
 

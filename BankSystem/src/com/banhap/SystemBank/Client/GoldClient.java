@@ -1,4 +1,4 @@
-package com.banhap.SystemBank;
+package com.banhap.SystemBank.Client;
 
 public class GoldClient extends Client{
 

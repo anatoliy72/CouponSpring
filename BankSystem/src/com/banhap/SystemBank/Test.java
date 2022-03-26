@@ -1,6 +1,14 @@
 package com.banhap.SystemBank;
 
-import com.banhap.utils.ArtPrinting;
+import com.banhap.SystemBank.Account.Account;
+import com.banhap.SystemBank.Bank.Bank;
+import com.banhap.SystemBank.Client.Client;
+import com.banhap.SystemBank.Client.GoldClient;
+import com.banhap.SystemBank.Client.PlatinumClient;
+import com.banhap.SystemBank.Client.RegularClient;
+import com.banhap.SystemBank.Exceptions.WithdrawException;
+import com.banhap.SystemBank.Logger.Logger;
+import com.banhap.SystemBank.Utils.ArtPrinting;
 
 import java.util.Random;
 
@@ -63,12 +71,25 @@ public class Test {
 
         Client regular1 = new RegularClient(111,"Cohen","Avi");
         regular1.addAccount(a1);
-        regular1.withdraw(a1, 50);
+
+        try {
+            regular1.withdraw(a1, 50);
+        }catch (WithdrawException e){
+            System.out.println(e);
+        }
         regular1.addAccount(a2);
         regular1.addAccount(a3);
         regular1.addAccount(a4);
         regular1.addAccount(a5);
         regular1.fullReport();
+
+        try {
+            regular1.withdraw(a1,1500);
+        } catch (WithdrawException e) {
+            e.printStackTrace();
+        }
+
+
         Client regular2 = new RegularClient(112,"Lombok","Yakov");
         regular2.addAccount(a6);
         regular2.addAccount(a7);
@@ -130,10 +151,15 @@ public class Test {
 
         Bank bank = Bank.getInstance();
         bank.addClient(regular1);
+        bank.addClient(regular2);
+        bank.addClient(regular3);
+        bank.addClient(gold1);
+        bank.addClient(gold2);
+        bank.addClient(gold3);
+        bank.addClient(platinum1);
+        bank.addClient(platinum2);
+        bank.addClient(platinum3);
         bank.viewLogs();
-
-
-
-
+        bank.startAccountUpdater();
     }
 }
