@@ -145,7 +145,7 @@ public class CatDAOImpl implements CatDAO {
         long catCount = 0;
         try {
             for (Object row : JDBCUtils.executeResults(QUERY_CAT_COUNT)) {
-                catCount =  ResultsUtils.fromHashMapToInt((HashMap<Integer, Object>) row);
+                catCount =  ResultsUtils.fromHashMapToLong((HashMap<Integer, Object>) row);
             }
         } catch (SQLException ex) {
             System.out.println(ex.getErrorCode());

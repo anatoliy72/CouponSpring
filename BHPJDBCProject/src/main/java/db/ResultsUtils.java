@@ -27,7 +27,7 @@ public class ResultsUtils {
     public static double fromHashMapToDouble(HashMap<Integer, Object> map) {
         return (double) map.get("res");
     }
-    public static Long fromHashMapToInt(HashMap<Integer, Object> map) {
+    public static Long fromHashMapToLong(HashMap<Integer, Object> map) {
         return (Long) map.get("res");
     }
 
