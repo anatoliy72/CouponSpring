@@ -70,6 +70,8 @@ public class Test {
             System.out.println(catDAO.isCatExist(300));
         } catch (SQLException e) {
             e.printStackTrace();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
         System.out.println("END");
     }

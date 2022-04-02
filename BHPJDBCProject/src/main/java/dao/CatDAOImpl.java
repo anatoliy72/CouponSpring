@@ -29,7 +29,7 @@ public class CatDAOImpl implements CatDAO {
     private static final String QUERY_CAT_COUNT = "SELECT COUNT(*) as res  FROM animals.cats;";
 
     @Override
-    public void addCat(Cat cat) throws SQLException {
+    public void addCat(Cat cat) throws SQLException, InterruptedException {
 
         Map<Integer, Object> map = new HashMap<>();
         map.put(1, cat.getName());
@@ -41,7 +41,7 @@ public class CatDAOImpl implements CatDAO {
     }
 
     @Override
-    public void updateCat(int catId, Cat cat) throws SQLException {
+    public void updateCat(int catId, Cat cat) throws SQLException, InterruptedException {
 
         Map<Integer, Object> map = new HashMap<>();
         map.put(1, cat.getName());
@@ -53,14 +53,14 @@ public class CatDAOImpl implements CatDAO {
     }
 
     @Override
-    public void deleteCat(int catID) throws SQLException {
+    public void deleteCat(int catID) throws SQLException, InterruptedException {
         Map<Integer, Object> map = new HashMap<>();
         map.put(1, catID);
         JDBCUtils.execute(QUERY_DELETE, map);
     }
 
     @Override
-    public List<Cat> findAll() throws SQLException {
+    public List<Cat> findAll() throws SQLException, InterruptedException {
         List<Cat> cats = new ArrayList<>();
 
         List<?> res = JDBCUtils.executeResults(QUERY_ALL_CATS);
@@ -71,7 +71,7 @@ public class CatDAOImpl implements CatDAO {
     }
 
     @Override
-    public Cat findById(int catId) throws SQLException {
+    public Cat findById(int catId) throws SQLException, InterruptedException {
         Cat cat = null;
 
         Map<Integer, Object> map = new HashMap<>();
@@ -85,7 +85,7 @@ public class CatDAOImpl implements CatDAO {
     }
 
     @Override
-    public boolean isCatExist(int catId) throws SQLException {
+    public boolean isCatExist(int catId) throws SQLException, InterruptedException {
         boolean isExist = false;
 
         Map<Integer, Object> map = new HashMap<>();
@@ -101,14 +101,14 @@ public class CatDAOImpl implements CatDAO {
     }
 
     @Override
-    public List<Cat> getAllCatsByName(String name) throws SQLException {
+    public List<Cat> getAllCatsByName(String name) throws SQLException, InterruptedException {
         Map<Integer, Object> map = new HashMap<>();
         map.put(1, name);
         return getCats(QUERY_SELECT_ALL_CATS_BY_NAME, map);
     }
 
     @Override
-    public List<Cat> getAllCatsByWeightOver(float weight) throws SQLException {
+    public List<Cat> getAllCatsByWeightOver(float weight) throws SQLException, InterruptedException {
 
         Map<Integer, Object> map = new HashMap<>();
         map.put(1, weight);
@@ -116,7 +116,7 @@ public class CatDAOImpl implements CatDAO {
     }
 
     @Override
-    public List<Cat> getAllCatsByCityAndByWeightUnder(String city, float weight) throws SQLException {
+    public List<Cat> getAllCatsByCityAndByWeightUnder(String city, float weight) throws SQLException, InterruptedException {
 
         Map<Integer, Object> map = new HashMap<>();
         map.put(1, city);
@@ -134,8 +134,8 @@ public class CatDAOImpl implements CatDAO {
             for (Object row : JDBCUtils.executeResults(QUERY_CAT_AVG_WEIGHT)) {
                 catAvg = (ResultsUtils.fromHashMapToDouble((HashMap<Integer, Object>) row));
             }
-        } catch (SQLException ex) {
-            System.out.println(ex.getErrorCode());
+        } catch (SQLException | InterruptedException ex) {
+            System.out.println(ex.getMessage());
         }
         return catAvg;
     }
@@ -147,13 +147,13 @@ public class CatDAOImpl implements CatDAO {
             for (Object row : JDBCUtils.executeResults(QUERY_CAT_COUNT)) {
                 catCount =  ResultsUtils.fromHashMapToLong((HashMap<Integer, Object>) row);
             }
-        } catch (SQLException ex) {
-            System.out.println(ex.getErrorCode());
+        } catch (SQLException | InterruptedException ex) {
+            System.out.println(ex.getMessage());
         }
         return (int)catCount;
     }
 
-    private List<Cat> getCats(String querryString, Map<Integer, Object> map) throws SQLException {
+    private List<Cat> getCats(String querryString, Map<Integer, Object> map) throws SQLException, InterruptedException {
         List<Cat> catsList = new ArrayList<>();
         Cat cat = null;
         List<?> res = JDBCUtils.executeResults(querryString, map);

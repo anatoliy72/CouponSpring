@@ -21,7 +21,7 @@ public class DatabaseManager {
             "  `city` VARCHAR(45) NOT NULL,\n" +
             "  PRIMARY KEY (`id`));";
 
-    public static void databaseStrategy() throws SQLException {
+    public static void databaseStrategy() throws SQLException, InterruptedException {
         try {
             JDBCUtils.execute(DROP_SCHEMA);
         } catch (Exception e) {

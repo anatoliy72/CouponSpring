@@ -11,18 +11,18 @@ import java.util.List;
 // DAO = Data Access Object
 public interface CatDAO {
 
-    void addCat(Cat cat) throws SQLException;
-    void updateCat(int catId, Cat cat) throws SQLException;
-    void deleteCat(int catID) throws SQLException;
+    void addCat(Cat cat) throws SQLException, InterruptedException;
+    void updateCat(int catId, Cat cat) throws SQLException, InterruptedException;
+    void deleteCat(int catID) throws SQLException, InterruptedException;
 
-    List<Cat> findAll() throws SQLException;
-    Cat findById(int catId) throws SQLException;
+    List<Cat> findAll() throws SQLException, InterruptedException;
+    Cat findById(int catId) throws SQLException, InterruptedException;
 
-    boolean isCatExist(int catId) throws SQLException;
+    boolean isCatExist(int catId) throws SQLException, InterruptedException;
 
-    List<Cat> getAllCatsByName(String name) throws SQLException;
-    List<Cat> getAllCatsByWeightOver(float weight) throws SQLException;
-    List<Cat> getAllCatsByCityAndByWeightUnder(String city,float weight) throws SQLException;
+    List<Cat> getAllCatsByName(String name) throws SQLException, InterruptedException;
+    List<Cat> getAllCatsByWeightOver(float weight) throws SQLException, InterruptedException;
+    List<Cat> getAllCatsByCityAndByWeightUnder(String city,float weight) throws SQLException, InterruptedException;
     double catsAvgWeight();
     int count();
 }

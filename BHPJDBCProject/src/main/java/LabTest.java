@@ -6,7 +6,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class LabTest {
-    public static void main(String[] args) throws SQLException {
+    public static void main(String[] args) throws SQLException, InterruptedException {
 
         System.out.println("START");
 
@@ -19,8 +19,8 @@ public class LabTest {
         List<Cat> catsListOver = catDAO.getAllCatsByWeightOver(3f);
         System.out.println(catsListOver);
 
-        List<Cat> catsListByCityAndUnderWeiht = catDAO.getAllCatsByCityAndByWeightUnder("HFA", 4f);
-        System.out.println(catsListByCityAndUnderWeiht);
+        List<Cat> catsListByCityAndUnderWeight = catDAO.getAllCatsByCityAndByWeightUnder("HFA", 4f);
+        System.out.println(catsListByCityAndUnderWeight);
 
         double avgWeight = catDAO.catsAvgWeight();
         System.out.println(avgWeight);

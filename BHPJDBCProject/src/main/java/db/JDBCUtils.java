@@ -33,12 +33,12 @@ public class JDBCUtils {
     }
 
     public static void closeConnection(Connection conn) throws SQLException {
-        conn.close();
+        ConnectionPool.getInstance().returnConnection(conn);
     }
 
     public static void closeResultSet(ResultSet rs) throws SQLException {
         if (rs != null) {
-             rs.close();
+            rs.close();
         }
     }
 
@@ -59,11 +59,11 @@ public class JDBCUtils {
         }
     }
 
-    public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+    public static Connection getConnection() throws SQLException, InterruptedException {
+        return ConnectionPool.getInstance().getConnection();
     }
 
-    public static void execute(String sql) throws SQLException {
+    public static void execute(String sql) throws SQLException, InterruptedException {
         // Step 2 - Open Connection to db;
         Connection conn = getConnection();
 
@@ -74,7 +74,7 @@ public class JDBCUtils {
         closeResources(conn, statement);
     }
 
-    public static void execute(String sql, Map<Integer, Object> map) throws SQLException {
+    public static void execute(String sql, Map<Integer, Object> map) throws SQLException, InterruptedException {
         // Step 2 - Open Connection to db;
         Connection conn = getConnection();
 
@@ -87,7 +87,7 @@ public class JDBCUtils {
     }
 
 
-    public static List<?> executeResults(String sql) throws SQLException {
+    public static List<?> executeResults(String sql) throws SQLException, InterruptedException {
 
         // Step 2 - Open Connection to DB
         Connection conn = getConnection();
@@ -106,7 +106,7 @@ public class JDBCUtils {
         return res;
     }
 
-    public static List<?> executeResults(String sql, Map<Integer, Object> map) throws SQLException {
+    public static List<?> executeResults(String sql, Map<Integer, Object>map) throws SQLException, InterruptedException {
 
         // Step 2 - Open Connection to DB
         Connection conn = getConnection();
