@@ -26,7 +26,7 @@ public class LoginManager {
         return  instance;
     }
 
-    public ClientFacade login(String email, String password, ClientType clientType) throws InvalidRegisrationDataException, SQLException, CompanyGeneralException, CompanyNotFoundException, CouponNotFoundException, InterruptedException, CustomerGeneralException, CustomerNotFoundExcepton {
+    public ClientFacade login(String email, String password, ClientType clientType) throws InvalidRegisrationDataException, CompanyGeneralException, CustomerGeneralException, CustomerNotFoundExcepton {
 
         System.out.println(String.format("LoginManager --> login params: email %s, password %s, clientType %s ", email, password, clientType.name()));
 

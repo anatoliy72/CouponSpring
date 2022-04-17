@@ -25,32 +25,44 @@ public class AdminFacade extends ClientFacade {
         }
     }
 
-    public void addCompany(Company company) throws SQLException, InterruptedException, CompanyGeneralException {
+    public void addCompany(Company company) throws CompanyGeneralException {
         System.out.println("AdminFacade ---> addCompany");
-        if (super.companiesDAO.isCompanyExistsByName(company.getName())) {
-            throw new CompanyGeneralException(String.format("Company by name %s exists", company.getName()));
-        }
-        if (super.companiesDAO.isCompanyExists(company.getName(), company.getPassword())) {
-            throw new CompanyGeneralException("This password already exists");
-        }
-        super.companiesDAO.addCompany(company);
-    }
-
-    public void updateCompany(Company company) throws SQLException, InterruptedException {
-        System.out.println("AdminFacade ---> updateCompany");
-        super.companiesDAO.updateCompany(company);
-    }
-
-    public void deleteCompany(int companyId) throws CompanyGeneralException, CouponNotFoundException, SQLException, InterruptedException {
-        System.out.println("AdminFacade ---> deleteCompany");
-        for (Coupon coupon : super.couponDAO.getAllCouponByCompanyId(companyId)) {
-            List<CustomerCoupon> customerCouponList = super.customerCouponDAO.getCustomerCouponsByCoupon(coupon.getId());
-            for (CustomerCoupon customerCoupon : customerCouponList) {
-                super.customerCouponDAO.deleteCouponCustomerByCoupon(customerCoupon.getCustomerId(), customerCoupon.getCouponId());
+        try {
+            if (super.companiesDAO.isCompanyExistsByName(company.getName())) {
+                throw new CompanyGeneralException(String.format("Company by name %s exists", company.getName()));
             }
-            super.couponDAO.deleteCoupon(coupon.getId());
+            if (super.companiesDAO.isCompanyExists(company.getName(), company.getPassword())) {
+                throw new CompanyGeneralException("This password already exists");
+            }
+            super.companiesDAO.addCompany(company);
+        } catch (Exception ex) {
+            throw new CompanyGeneralException(ex.getMessage());
         }
-        super.companiesDAO.deleteCompany(companyId);
+    }
+
+    public void updateCompany(Company company) throws CompanyGeneralException {
+        System.out.println("AdminFacade ---> updateCompany");
+        try {
+            super.companiesDAO.updateCompany(company);
+        } catch (Exception ex) {
+            throw new CompanyGeneralException(ex.getMessage());
+        }
+    }
+
+    public void deleteCompany(int companyId) throws CompanyGeneralException, CouponNotFoundException {
+        System.out.println("AdminFacade ---> deleteCompany");
+        try {
+            for (Coupon coupon : super.couponDAO.getAllCouponByCompanyId(companyId)) {
+                List<CustomerCoupon> customerCouponList = super.customerCouponDAO.getCustomerCouponsByCoupon(coupon.getId());
+                for (CustomerCoupon customerCoupon : customerCouponList) {
+                    super.customerCouponDAO.deleteCouponCustomerByCoupon(customerCoupon.getCustomerId(), customerCoupon.getCouponId());
+                }
+                super.couponDAO.deleteCoupon(coupon.getId());
+            }
+            super.companiesDAO.deleteCompany(companyId);
+        } catch (Exception ex) {
+            throw new CompanyGeneralException(ex.getMessage());
+        }
     }
 
     public List<Company> getAllCompanies() throws CompanyGeneralException {
@@ -58,36 +70,68 @@ public class AdminFacade extends ClientFacade {
         return super.companiesDAO.getAllCompanies();
     }
 
-    public Company getOneCompany(int companyId) throws CompanyGeneralException, CompanyNotFoundException, SQLException, CouponNotFoundException, InterruptedException {
-        System.out.println("AdminFacade ---> getOneCompany");
-        return super.companiesDAO.getOneCompany(companyId);
+    public Company getOneCompany(int companyId) throws CompanyGeneralException, CompanyNotFoundException {
+        System.out.println("AdminFacade ---> getOneCompany by companyId: " + companyId);
+        Company company = null;
+        try {
+            company = super.companiesDAO.getOneCompany(companyId);
+        } catch (CompanyNotFoundException ex1) {
+            throw ex1;
+        } catch (Exception ex) {
+            new CompanyGeneralException(ex.getMessage());
+        }
+        return company;
     }
 
-    public void addCustomer(Customer customer) throws CustomerGeneralException, SQLException, CustomerDuplicateException, InterruptedException {
-        System.out.println("AdminFacade ---> addCustomer");
-        super.customersDAO.checkCustomerEmail(customer.getEmail());
-        //super.customersDAO.checkCustomerEmailAndPassword(customer.getEmail(), customer.getPassword());
-        super.customersDAO.addCustomer(customer);
+    public void addCustomer(Customer customer) throws CustomerGeneralException, CustomerDuplicateException {
+        System.out.println("AdminFacade ---> addCustomer --> customer " + customer.toString());
+        try {
+            super.customersDAO.checkCustomerEmail(customer.getEmail());
+            //super.customersDAO.checkCustomerEmailAndPassword(customer.getEmail(), customer.getPassword());
+            super.customersDAO.addCustomer(customer);
+        } catch (CustomerDuplicateException ex) {
+            throw ex;
+        } catch (Exception ex1) {
+            throw new CustomerGeneralException(ex1.getMessage());
+        }
     }
 
-    public void updateCustomer(Customer customer) throws SQLException, InterruptedException {
+    public void updateCustomer(Customer customer) throws CustomerGeneralException {
         System.out.println("AdminFacade ---> updateCustomer");
-        super.customersDAO.updateCustomer(customer);
+        try {
+            super.customersDAO.updateCustomer(customer);
+        } catch (Exception ex) {
+            throw new CustomerGeneralException(ex.getMessage());
+        }
     }
 
-    public void deleteCustomer(Customer customer) throws CustomerGeneralException, SQLException, InterruptedException {
-        System.out.println("AdminFacade ---> deleteCustomer");
-        super.customerCouponDAO.deleteCouponCustomerByCustomer(customer.getId());
-        super.customersDAO.deleteCustomer(customer);
+    public void deleteCustomer(Customer customer) throws CustomerGeneralException {
+        System.out.println("AdminFacade ---> deleteCustomer --> start " + customer.toString());
+        try {
+            super.customerCouponDAO.deleteCouponCustomerByCustomer(customer.getId());
+            super.customersDAO.deleteCustomer(customer);
+        } catch (Exception ex) {
+            throw new CustomerGeneralException(ex.getMessage());
+        }
     }
 
-    public List<Customer> getAllCustomers() throws SQLException, InterruptedException {
+    public List<Customer> getAllCustomers() throws CustomerGeneralException {
         System.out.println("AdminFacade ---> getAllCustomers");
-        return super.customersDAO.getAllCustomer();
+        try {
+            return super.customersDAO.getAllCustomer();
+        } catch (Exception ex) {
+            throw new CustomerGeneralException(ex.getMessage());
+        }
     }
 
-    public Customer getOneCustomers(int customerId) throws SQLException, CustomerNotFoundExcepton, InterruptedException {
+    public Customer getOneCustomers(int customerId) throws CustomerGeneralException {
         System.out.println("AdminFacade ---> getOneCustomers");
-        return super.customersDAO.getOneCustomer(customerId);
+        Customer customer = null;
+        try{
+            customer = super.customersDAO.getOneCustomer(customerId);
+        } catch (Exception exception){
+            throw  new CustomerGeneralException(exception.getMessage());
+        }
+        return customer;
     }
 }

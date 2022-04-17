@@ -103,7 +103,7 @@ public class CustomersDAOImp implements CustomersDAO {
         Map<Integer, Object> map = new HashMap<>();
         map.put(1, customerId);
         return getCustomer(QUERY_SELECT_BY_ID, map).stream().findFirst()
-                .orElseThrow(() -> new CustomerNotFoundExcepton(String.format("Customer id %d not found for delete.", customerId)));
+                .orElseThrow(() -> new CustomerNotFoundExcepton(String.format("Customer id %d not found.", customerId)));
     }
 
     @Override
@@ -155,35 +155,35 @@ public class CustomersDAOImp implements CustomersDAO {
     public List<Customer> getCustomer (String queryString, Map<Integer, Object> map) throws SQLException, InterruptedException {
         List<Customer> customerList = new ArrayList<>();
         CouponDAO couponDAO = new CouponDAOImp();
-        Customer customer;
+        Customer customer = null;
         List<?> res;
         res = JDBCUtils.executeResults(queryString, map);
         for (Object row : res) {
             customer = (Customer) ResultsUtils.fromHashMapToCustomer((HashMap<Integer, Object>) row);
-            try{
-                customer.setCouponList(couponDAO.getAllCouponByCustomerId(customer.getId()));
-            }catch (CouponNotFoundException exception){
-                continue;
-            }
-
             customerList.add(customer);
         }
+        try{
+            customer.setCouponList(couponDAO.getAllCouponByCustomerId(customer.getId()));
+        }catch (CouponNotFoundException exception){}
+
         return customerList;
     }
     private List<Customer> getCustomers (String queryString) throws SQLException, InterruptedException{
         List<Customer> customerList = new ArrayList<>();
         CouponDAO couponDAO = new CouponDAOImp();
-        Customer customer;
+        Customer customer = null;
         List<?> res;
         res = JDBCUtils.executeResults(queryString);
         for (Object row : res) {
             customer = (Customer) ResultsUtils.fromHashMapToCustomer((HashMap<Integer, Object>) row);
+            customerList.add(customer);
+        }
+        for (Customer customer1:customerList) {
             try{
-                customer.setCouponList(couponDAO.getAllCouponByCustomerId(customer.getId()));
+                customer1.setCouponList(couponDAO.getAllCouponByCustomerId(customer1.getId()));
             }catch (CouponNotFoundException exception){
                 continue;
             }
-            customerList.add(customer);
         }
         return customerList;
     }

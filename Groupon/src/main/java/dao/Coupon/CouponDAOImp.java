@@ -126,7 +126,7 @@ public class CouponDAOImp implements CouponDAO{
         Map<Integer, Object> map = new HashMap<>();
         map.put(1, couponId);
         // todo to test
-        return getCoupon(QUERY_SELECT_COUPONS_BY_COMPANY, map).stream()
+        return getCoupon(QUERY_SELECT_COUPON_BY_ID, map).stream()
                 .findFirst().orElseThrow(() -> new CouponNotFoundException(String.format("CouponId %d not found", couponId)));
     }
 
