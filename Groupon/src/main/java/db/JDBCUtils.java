@@ -1,6 +1,7 @@
 package db;
 
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -80,9 +81,10 @@ public class JDBCUtils {
         // Step 3 - Prepared Statement and execute it
         PreparedStatement statement = conn.prepareStatement(sql);
         addParams(statement, map);
+        System.out.println(statement.toString());
         statement.execute();
         // Step 5 - Close Resources
-        closeResources(conn,statement);
+        closeResources(conn, statement);
     }
 
 
@@ -105,7 +107,7 @@ public class JDBCUtils {
         return res;
     }
 
-    public static List<?> executeResults(String sql, Map<Integer, Object>map) throws SQLException, InterruptedException {
+    public static List<?> executeResults(String sql, Map<Integer, Object> map) throws SQLException, InterruptedException {
 
         // Step 2 - Open Connection to DB
         Connection conn = getConnection();
@@ -155,6 +157,8 @@ public class JDBCUtils {
                 statement.setDouble(key, (double) obj);
             } else if (obj instanceof Float) {
                 statement.setDouble(key, (Float) obj);
+            } else if (obj instanceof LocalDate) {
+                statement.setString(key, obj.toString());
             }
         }
     }

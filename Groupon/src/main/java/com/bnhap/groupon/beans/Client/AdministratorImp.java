@@ -1,9 +1,5 @@
 package com.bnhap.groupon.beans.Client;
 
-public class AdministratorImp implements Client, Administrator {
+public class AdministratorImp implements Client {
 
-    @Override
-    public void addCompany(CompanyImp company) {
-
-    }
 }

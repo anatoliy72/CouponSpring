@@ -1,6 +1,6 @@
 package com.bnhap.groupon.beans.Enums;
 
-public enum Category {
+public enum CategoryEnum {
     FOOD,
     ELECTRICITY,
     RESTAURANTS,

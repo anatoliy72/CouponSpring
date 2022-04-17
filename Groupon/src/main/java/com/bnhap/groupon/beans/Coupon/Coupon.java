@@ -1,26 +1,24 @@
 package com.bnhap.groupon.beans.Coupon;
 
-import com.bnhap.groupon.beans.Enums.Category;
+import com.bnhap.groupon.beans.Enums.CategoryEnum;
 
 import java.time.LocalDate;
 
 public class Coupon {
 
-    int id;
-    int companyId;
-    Category category;
-    String title;
-    String description;
-    LocalDate startDate;
-    LocalDate endDate;
-    int amount;
+    int id, companyId, categoryId, amount;
+    String title, description, image;
+    LocalDate startDate, endDate;
     double price;
-    String image;
 
-    public Coupon(int id, int companyId, Category category, String title, String description, LocalDate startDate, LocalDate endDate, int amount, double price, String image) {
+
+    public Coupon(int id, int companyId, int categoryId, String title, String description, LocalDate startDate, LocalDate endDate, int amount, double price, String image) {
+        this(companyId,categoryId, title,description,startDate,endDate,amount,price,image);
         this.id = id;
+    }
+    public Coupon(int companyId, int categoryId, String title, String description, LocalDate startDate, LocalDate endDate, int amount, double price, String image){
         this.companyId = companyId;
-        this.category = category;
+        this.categoryId = categoryId;
         this.title = title;
         this.description = description;
         this.startDate = startDate;
@@ -42,12 +40,12 @@ public class Coupon {
         this.companyId = companyId;
     }
 
-    public Category getCategory() {
-        return category;
+    public int getCategoryId() {
+        return categoryId;
     }
 
-    public void setCategory(Category category) {
-        this.category = category;
+    public void setCategoryId(int categoryId) {
+        this.categoryId = categoryId;
     }
 
     public String getTitle() {
@@ -111,7 +109,7 @@ public class Coupon {
         return "Coupon{" +
                 "id=" + id +
                 ", companyId=" + companyId +
-                ", category=" + category +
+                ", categoryId=" + categoryId +
                 ", title='" + title + '\'' +
                 ", description='" + description + '\'' +
                 ", startDate=" + startDate +

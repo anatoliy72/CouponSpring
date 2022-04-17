@@ -43,7 +43,6 @@ public class ConnectionPool {
         return connections.pop();
     }
 
-    //todo check it
     void restoreConnection(Connection connection) throws SQLException {
         if (connections.size()< SIZE  && !connection.isClosed()){
             connections.add(connection);
