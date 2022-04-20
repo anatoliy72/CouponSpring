@@ -16,6 +16,7 @@ import dao.Customers.CustomerGeneralException;
 import dao.Customers.CustomerNotFoundExcepton;
 import db.DatabaseManager;
 import jobs.CouponExpirationDailyJob;
+import utils.ArtPrinting;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -30,6 +31,8 @@ public class Test {
 
     public static void main(String[] args) {
 
+        ArtPrinting artPrinting = new ArtPrinting();
+        artPrinting.printWord("GROUPON");
 
         CouponExpirationDailyJob couponExpirationDailyJob = new CouponExpirationDailyJob();
         DatabaseManager dbm = new DatabaseManager();
