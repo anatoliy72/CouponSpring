@@ -19,6 +19,7 @@ public class Customer implements Client {
         this.password = password;
         this.couponList = couponList;
     }
+
     public Customer(int id, String firstName, String lastName, String email, String password, List<Coupon> couponList) {
         this(firstName, lastName, email, password, couponList);
         this.id = id;
@@ -76,7 +77,6 @@ public class Customer implements Client {
                 ", lastName='" + lastName + '\'' +
                 ", email='" + email + '\'' +
                 ", password='" + password + '\'' +
-                ", couponList=" + couponList +
                 '}';
     }
 }

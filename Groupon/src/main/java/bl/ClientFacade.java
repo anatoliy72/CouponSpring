@@ -1,6 +1,7 @@
 package bl;
 
-import com.bnhap.groupon.beans.Coupon.CustomerCoupon;
+import dao.Categories.CategoryDAO;
+import dao.Categories.CategoryDAOImp;
 import dao.Companies.CompaniesDAO;
 import dao.Companies.CompaniesDaoImp;
 import dao.Coupon.CouponDAO;
@@ -17,6 +18,7 @@ public abstract class ClientFacade {
     protected CustomersDAO customersDAO = new CustomersDAOImp();
     protected CompaniesDAO companiesDAO = new CompaniesDaoImp();
     protected CouponDAO couponDAO = new CouponDAOImp();
+    protected CategoryDAO categoryDAO = new CategoryDAOImp();
     protected CustomerCouponDAO customerCouponDAO = new CustomerCouponDAOImp();
 
 

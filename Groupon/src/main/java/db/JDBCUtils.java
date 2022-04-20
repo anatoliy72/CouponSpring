@@ -81,7 +81,7 @@ public class JDBCUtils {
         // Step 3 - Prepared Statement and execute it
         PreparedStatement statement = conn.prepareStatement(sql);
         addParams(statement, map);
-        System.out.println(statement.toString());
+        //System.out.println(statement.toString());
         statement.execute();
         // Step 5 - Close Resources
         closeResources(conn, statement);

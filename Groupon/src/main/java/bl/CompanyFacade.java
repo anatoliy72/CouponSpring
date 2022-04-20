@@ -1,17 +1,14 @@
 package bl;
 
-import com.bnhap.groupon.beans.Category.Category;
 import com.bnhap.groupon.beans.Client.Company;
 import com.bnhap.groupon.beans.Coupon.Coupon;
 import com.bnhap.groupon.beans.Coupon.CustomerCoupon;
+import com.bnhap.groupon.beans.Enums.CategoryEnum;
+import dao.Categories.CategoryGeneralException;
 import dao.Companies.CompanyGeneralException;
-import dao.Companies.CompanyNotFoundException;
 import dao.Coupon.CouponDuplicateException;
 import dao.Coupon.CouponGeneralException;
-import dao.Coupon.CouponNotFoundException;
 
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,7 +23,7 @@ public class CompanyFacade extends ClientFacade {
     public CompanyFacade(String email, String password) throws InvalidRegisrationDataException, CompanyGeneralException {
         super(email, password);
         try {
-            if (super.companiesDAO.isCompanyExists(this.email, this.password)) {
+            if (super.companiesDAO.isCompanyExists(email, password)) {
                 this.companyId = super.companiesDAO.getCompanyByEmail(email).getId();
             } else {
                 throw new InvalidRegisrationDataException("Invalid Email Or Password");
@@ -45,6 +42,8 @@ public class CompanyFacade extends ClientFacade {
                 throw new CouponDuplicateException(String.format("Coupon duplicate error - %s ", coupon.toString()));
             }
             super.couponDAO.addCoupon(coupon);
+        } catch (CouponDuplicateException couponDuplicateException) {
+            throw couponDuplicateException;
         } catch (Exception ex) {
             throw new CouponGeneralException(ex.getMessage());
         }
@@ -62,10 +61,12 @@ public class CompanyFacade extends ClientFacade {
     public void deleteCoupon(int couponId) throws CouponGeneralException {
         System.out.println("CompanyFacade ---> deleteCoupon --> start couponId: " + couponId);
         try {
-            super.couponDAO.deleteCoupon(couponId);
             for (CustomerCoupon customerCoupon : customerCouponDAO.getCustomerCouponsByCoupon(couponId)) {
                 customerCouponDAO.deleteCouponCustomerByCoupon(customerCoupon.getCustomerId(), customerCoupon.getCouponId());
+                System.out.println(String.format("History buying a couponId %d by customerId %d has been deleted."
+                        , customerCoupon.getCouponId(), customerCoupon.getCustomerId()));
             }
+            super.couponDAO.deleteCoupon(couponId);
         } catch (Exception exception) {
             throw new CouponGeneralException(exception.getMessage());
         }
@@ -75,23 +76,29 @@ public class CompanyFacade extends ClientFacade {
         System.out.println("CompanyFacade ---> getCompanyCoupons --> start");
         List<Coupon> couponList = null;
         try {
-            couponList = super.couponDAO.getAllCoupon();
+            couponList = super.couponDAO.getAllCoupon().stream()
+                    .filter(coupon -> coupon.getCompanyId() == companyId).collect(Collectors.toList());
         } catch (Exception ex) {
             throw new CompanyGeneralException(ex.getMessage());
         }
+        //couponList.forEach(System.out::println);
         return couponList;
     }
 
-    public List<Coupon> getCompanyCoupons(Category category) throws CompanyGeneralException {
+    public List<Coupon> getCompanyCoupons(CategoryEnum category) throws CompanyGeneralException, CategoryGeneralException {
         System.out.println("CompanyFacade ---> getCompanyCoupons --> start category: " + category.toString());
         List<Coupon> couponList = null;
+        int categoryId = categoryDAO.getCategoryId(category.name());
         try {
             couponList = couponDAO.getAllCoupon()
-                    .stream().filter(coupon -> coupon.getCategoryId() == category.getId())
+                    .stream().filter(coupon -> (coupon.getCompanyId() == this.companyId
+                            && coupon.getCategoryId() == categoryId))
                     .collect(Collectors.toList());
         } catch (Exception ex) {
             throw new CompanyGeneralException(ex.getMessage());
         }
+        //System.out.println("Coupon list: ");
+        //couponList.forEach(System.out::println);
         return couponList;
     }
 
@@ -101,25 +108,24 @@ public class CompanyFacade extends ClientFacade {
         try {
             couponList = couponDAO.getAllCoupon()
                     .stream()
-                    .filter(coupon -> coupon.getAmount() <= maxPrice)
+                    .filter(coupon -> coupon.getCompanyId() == this.companyId && coupon.getPrice() <= maxPrice)
                     .collect(Collectors.toList());
         } catch (Exception ex) {
             throw new CompanyGeneralException(ex.getMessage());
         }
+        //System.out.println("Coupon list: ");
+        //couponList.forEach(System.out::println);
         return couponList;
     }
 
-    public Company getCompanyDetails() throws CompanyNotFoundException, CompanyGeneralException {
+    public Company getCompanyDetails() throws CompanyGeneralException {
         System.out.println("CompanyFacade ---> getCompanyCoupons --> start ");
-        Company company = null;
         try {
-            company = companiesDAO.getOneCompany(companyId);
-        } catch (CompanyNotFoundException companyNotFoundException) {
-            throw companyNotFoundException;
+            return companiesDAO.getOneCompany(this.companyId);
+
         } catch (Exception ex) {
             throw new CompanyGeneralException(ex.getMessage());
         }
-        return company;
     }
 
 
