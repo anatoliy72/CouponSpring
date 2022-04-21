@@ -10,7 +10,10 @@ import dao.Categories.CategoryDAOImp;
 import dao.Categories.CategoryGeneralException;
 import dao.Companies.CompanyGeneralException;
 import dao.Companies.CompanyNotFoundException;
-import dao.Coupon.*;
+import dao.Coupon.CouponAmountZeroException;
+import dao.Coupon.CouponDuplicateException;
+import dao.Coupon.CouponExpiredException;
+import dao.Coupon.CouponGeneralException;
 import dao.Customers.CustomerDuplicateException;
 import dao.Customers.CustomerGeneralException;
 import dao.Customers.CustomerNotFoundExcepton;
@@ -38,25 +41,25 @@ public class Test {
         DatabaseManager dbm = new DatabaseManager();
 
         try {
+
             System.out.println("\n------------------------------ create database -------------------------------------");
             dbm.databaseStrategy();
             AdministratorTest();
             CompanyCouponTest();
-            CustomerTest();
             new Thread(couponExpirationDailyJob).start();
+            CustomerTest();
             DeleteTest();
 
-
         } catch (Exception e) {
-
             System.out.println(errorStr + e.getMessage());
+        } finally {
             couponExpirationDailyJob.stop();
         }
-        couponExpirationDailyJob.stop();
+
     }
 
     private static void AdministratorTest() throws InvalidRegisrationDataException, CompanyGeneralException,
-            CompanyNotFoundException, CouponNotFoundException, CustomerGeneralException, CustomerDuplicateException,
+            CompanyNotFoundException, CustomerGeneralException, CustomerDuplicateException,
             CustomerNotFoundExcepton {
 
         System.out.println("\n------------------------------ AdministratorTest-start---------------------------------");
