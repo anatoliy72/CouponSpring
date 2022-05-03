@@ -2,6 +2,8 @@ package com.banhap.groupon.beans.Client;
 
 import com.banhap.groupon.beans.Coupon.Coupon;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import javax.persistence.*;
 import java.util.ArrayList;
@@ -21,11 +23,11 @@ public class Customer implements Client {
     private String firstName;
     @Column(nullable = false)
     private String lastName;
-    //@Column(nullable = false, unique = true)
     private String email;
     private String password;
 
-    @ManyToMany
+    @ManyToMany(cascade = CascadeType.REMOVE)
     @Singular
+    @ToString.Exclude
     private List<Coupon> coupons = new ArrayList<>();
 }

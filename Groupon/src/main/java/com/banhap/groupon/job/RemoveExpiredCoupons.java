@@ -10,8 +10,11 @@ public class RemoveExpiredCoupons {
     @Autowired
     private CouponRepository couponRepository;
 
-    @Scheduled(fixedRate = 1000+60*60*24)
+    //@Scheduled(fixedRate = 1000+60*60*24)
+    @Scheduled(fixedRate = 1000+60*60)
     public void run(){
+        System.out.println("Start delete expired coupons");
 
+        couponRepository.deleteExpiredCoupons();
     }
 }

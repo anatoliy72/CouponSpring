@@ -22,7 +22,10 @@ public class Company implements Client{
     private String email;
     private String password;
 
-    //@OneToMany
-    //@Singular
-    //List<Coupon> coupons = new ArrayList<>();
+    @OneToMany(mappedBy = "company", cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
+    @Singular
+    @ToString.Exclude
+    List<Coupon> coupons = new ArrayList<>();
 }
+
+

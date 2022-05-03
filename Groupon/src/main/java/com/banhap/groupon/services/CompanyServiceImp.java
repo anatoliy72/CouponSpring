@@ -14,63 +14,57 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-@Builder
 @Service
 public class CompanyServiceImp extends ClientService implements CompanyService{
 
-
-    private int companyId;
-
     @Override
-    public void addCoupon(Coupon coupon) throws GrouponGenerateException {
+    public void addCoupon(int companyId, Coupon coupon) throws GrouponGenerateException {
 
-        //Company company = this.companyRepository.getById(companyId);
-        //List<Coupon> couponList = company.getCoupons();
         if (couponRepository.existsByCompanyIdAndTitle(companyId, coupon.getTitle())){
             throw new GrouponGenerateException(ErrMessage.COUPON_ALREADY_EXISTS);
         }
-        //couponList.add(coupon);
-        //company.setCoupons(couponList);
         couponRepository.save(coupon);
-        //companyRepository.save(company);
+
     }
 
     @Override
-    public void updateCoupon(Coupon coupon) {
+    public void updateCoupon(int companyId, Coupon coupon) {
+
         couponRepository.saveAndFlush(coupon);
     }
 
     @Override
     public void deleteCoupon(int couponId) {
-        //Company company = this.companyRepository.findById(companyId).get();
-        //Coupon coupon = (Coupon) company.getCoupons().stream().filter(c -> c.getId()== couponId);
-        couponRepository.deleteById(couponId);
-        //company.getCoupons().remove(coupon);
-        //companyRepository.save(company);
+
+            couponRepository.deleteById(couponId);
     }
 
     @Override
-    public List<Coupon> getCompanyCoupons() {
+    public List<Coupon> getCompanyCoupons(int companyId) {
 
-        return couponRepository.findByCompanyId(this.companyId);
+        return couponRepository.findByCompanyId(companyId);
     }
 
     @Override
-    public List<Coupon> getCompanyCouponsByCategory(Category category) {
-        return  couponRepository.findByCompanyIdAndCategory(this.companyId, category);
+    public List<Coupon> getCompanyCouponsByCategory(int companyId, Category category) {
+
+        return  couponRepository.findByCompanyIdAndCategory(companyId, category);
     }
 
     @Override
-    public List<Coupon> getCompanyCoupons(double maxPrice) {
+    public List<Coupon> getCompanyCouponsByPrice(int companyId, double maxPrice) {
 
-        return couponRepository.findByCompanyIdAndPriceLessThanEqual(this.companyId, maxPrice);
+        return couponRepository.findByCompanyIdAndPriceLessThanEqual(companyId, maxPrice);
     }
 
     @Override
-    public Optional<Company> getCompanyDetails() {
-        return companyRepository.findById(this.companyId);
+    public Optional<Company> getCompanyDetails(int companyId) {
+
+        return companyRepository.findById(companyId);
+    }
+
+    @Override
+    public boolean existsByEmailAndPassword(String email, String password) {
+        return companyRepository.existsByEmailAndPassword(email, password);
     }
 }

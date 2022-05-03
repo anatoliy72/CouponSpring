@@ -13,8 +13,10 @@ public enum ErrMessage {
     COUPON_EXPIRED_DATE ("Coupon_expired_date"),
     NAME_ALREADY_EXISTS ("Name already exists"),
     UPDATE_COMPANY_NAME ("Company name update not allowed"),
+    COMPANY_NAME_NOT_EXISTS ("Company name not exists"),
     ID_UPDATE ("ID update not allowed"),
     GLOBAL_EXCEPTION ("Global exception"),
+    EMAIL_OR_PASSWORD_UNCORRECTED("Email_or_password_uncorrected"),
     PASSWORD_ALREADY_EXISTS ("PASSWORD already exists");
 
     private  String msg;

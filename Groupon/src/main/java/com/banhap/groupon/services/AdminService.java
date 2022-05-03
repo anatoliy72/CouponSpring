@@ -10,7 +10,7 @@ import java.util.Optional;
 public interface AdminService {
 
     void addCompany(Company company) throws GrouponGenerateException;
-    void updateCompany(int companyId, Company company) throws GrouponGenerateException;
+    void updateCompany(Company company) throws GrouponGenerateException;
     void deleteCompany(int companyId);
     List<Company> getAllCompanies();
     Optional<Company> getCompany(int companyId);

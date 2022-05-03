@@ -18,15 +18,14 @@ import java.util.stream.Collectors;
 
 @Service
 @NoArgsConstructor
-@AllArgsConstructor
+//@AllArgsConstructor
 @Builder
 @Data
 public class CustomerServiceImp extends ClientService implements CustomerService{
 
-    private int customerId;
 
     @Override
-    public void purchaseCoupon(Coupon coupon) throws GrouponGenerateException {
+    public void purchaseCoupon(int customerId, Coupon coupon) throws GrouponGenerateException {
 
         Customer customer = this.customerRepository.getById(customerId);
         List<Coupon> couponList = customer.getCoupons();
@@ -48,23 +47,28 @@ public class CustomerServiceImp extends ClientService implements CustomerService
     }
 
     @Override
-    public List<Coupon> getCustomerCoupon() {
+    public List<Coupon> getCustomerCoupon(int customerId) {
         return this.customerRepository.getById(customerId).getCoupons();
     }
 
     @Override
-    public List<Coupon> getCustomerCoupon(Category category) {
+    public List<Coupon> getCustomerCoupon(int customerId, Category category) {
         return this.customerRepository.getById(customerId).getCoupons().stream().filter(coupon -> coupon.getCategory().name().equals(category.name())).collect(Collectors.toList());
     }
 
     @Override
-    public List<Coupon> getCustomerCoupon(double maxPrice) {
+    public List<Coupon> getCustomerCoupon(int customerId, double maxPrice) {
         return this.customerRepository.getById(customerId).getCoupons().stream().filter(coupon -> coupon.getPrice() <= maxPrice).collect(Collectors.toList());
 
     }
 
     @Override
-    public Optional<Customer> getCustomerDetails() {
-        return Optional.empty();
+    public Optional<Customer> getCustomerDetails(int customerId) throws GrouponGenerateException {
+        return Optional.ofNullable(this.customerRepository.findById(customerId).orElseThrow(() -> new GrouponGenerateException(ErrMessage.ID_NOT_FOUND)));
+    }
+
+    @Override
+    public boolean existsByEmailAndPassword(String email, String password) {
+        return this.customerRepository.existsByEmailAndPassword(email, password);
     }
 }

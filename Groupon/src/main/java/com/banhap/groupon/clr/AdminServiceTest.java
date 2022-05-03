@@ -3,7 +3,10 @@ package com.banhap.groupon.clr;
 import com.banhap.groupon.beans.Client.Company;
 import com.banhap.groupon.beans.Client.Customer;
 import com.banhap.groupon.exceptions.GrouponGenerateException;
+import com.banhap.groupon.security.ClientType;
+import com.banhap.groupon.security.LoginManager;
 import com.banhap.groupon.services.AdminService;
+import com.banhap.groupon.services.ClientService;
 import com.banhap.groupon.services.CompanyService;
 import com.banhap.groupon.services.CompanyServiceImp;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +22,19 @@ import java.util.Optional;
 public class AdminServiceTest implements CommandLineRunner {
 
     @Autowired
-    AdminService adminService;
+    private AdminService adminService;
+
+    @Autowired
+    private LoginManager loginManager;
+
     @Override
     public void run(String... args) throws Exception {
+
+        adminService = (AdminService) loginManager.login("admin@mail.com", "admin", ClientType.ADMINISTRATOR);
+
         adminService.getAllCompanies().forEach(System.out::println);
         // negative test add existing company
-        System.out.println("\n------------------------------ Update existing company-------------------------");
+        System.out.println("\n------------------------------ add existing company-------------------------");
         Company company1 = Company.builder().name("company1").email("company1@gmail.com").password("password1").build();
         try{
             adminService.addCompany(company1);
@@ -36,7 +46,7 @@ public class AdminServiceTest implements CommandLineRunner {
         Optional<Company> companyToUpdate = adminService.getCompany(1);
         try{
             companyToUpdate.get().setId(25);
-            adminService.addCompany(companyToUpdate.get());
+            adminService.updateCompany(companyToUpdate.get());
         }catch (GrouponGenerateException exception){
             System.out.println(exception.getMessage());
         }

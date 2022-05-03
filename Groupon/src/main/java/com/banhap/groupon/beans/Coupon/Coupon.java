@@ -1,11 +1,14 @@
 package com.banhap.groupon.beans.Coupon;
 
 import com.banhap.groupon.beans.Client.Company;
+import com.banhap.groupon.beans.Client.Customer;
 import com.banhap.groupon.beans.Enums.Category;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import javax.persistence.*;
 import java.time.LocalDate;
@@ -22,12 +25,8 @@ public class Coupon {
     private int id;
     @Enumerated(EnumType.STRING)
     Category category;
-    @ManyToOne
-    //@JoinColumn(name = "company_id")
+    @ManyToOne(fetch = FetchType.LAZY)
     Company company;
-    //private int companyId;
-    //@Enumerated(EnumType.ORDINAL)
-    //private Category category;
     private double amount;
     private String title;
     private String description;

@@ -10,11 +10,12 @@ import java.util.Optional;
 
 public interface CompanyService {
 
-    void addCoupon(Coupon coupon) throws GrouponGenerateException;
-    void updateCoupon(Coupon coupon);
+    void addCoupon(int companyId, Coupon coupon) throws GrouponGenerateException;
+    void updateCoupon(int companyId, Coupon coupon);
     void deleteCoupon(int couponId);
-    List<Coupon> getCompanyCoupons();
-    List<Coupon> getCompanyCouponsByCategory(Category category);
-    List<Coupon> getCompanyCoupons(double maxPrice);
-    Optional<Company> getCompanyDetails();
+    List<Coupon> getCompanyCoupons(int companyId);
+    List<Coupon> getCompanyCouponsByCategory(int companyId, Category category);
+    List<Coupon> getCompanyCouponsByPrice(int companyId, double maxPrice);
+    Optional<Company> getCompanyDetails(int companyId);
+    boolean existsByEmailAndPassword(String email, String password);
 }

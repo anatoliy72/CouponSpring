@@ -1,17 +1,13 @@
 package com.banhap.groupon.services;
 
 import com.banhap.groupon.repos.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
-//@Data
-//@NoArgsConstructor
-//@AllArgsConstructor
-//@Builder
+@Component
 public abstract class ClientService {
+
     @Autowired
     protected CategoryRepository categoryRepository;
     @Autowired

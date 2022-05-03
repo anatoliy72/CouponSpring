@@ -3,8 +3,12 @@ package com.banhap.groupon.clr;
 import com.banhap.groupon.beans.Client.Company;
 import com.banhap.groupon.beans.Coupon.Coupon;
 import com.banhap.groupon.beans.Enums.Category;
+import com.banhap.groupon.exceptions.ErrMessage;
 import com.banhap.groupon.exceptions.GrouponGenerateException;
 import com.banhap.groupon.repos.CompanyRepository;
+import com.banhap.groupon.security.ClientType;
+import com.banhap.groupon.security.LoginManager;
+import com.banhap.groupon.services.AdminService;
 import com.banhap.groupon.services.AdminServiceImp;
 import com.banhap.groupon.services.CompanyService;
 import com.banhap.groupon.services.CompanyServiceImp;
@@ -27,15 +31,29 @@ public class CompanyServiceTest implements CommandLineRunner {
     @Autowired
     CompanyServiceImp companyService;
     @Autowired
-    AdminServiceImp adminServiceImp;
+    AdminService adminService;
+    @Autowired
+    LoginManager loginManager;
+    int companyId = 0;
 
     @Override
     public void run(String... args) throws Exception {
 
-        companyService.setCompanyId(2);
+        companyId = 2;
+        System.out.println("\n------------------------------ error on company login--------------------------");
+        try{
+            companyService = (CompanyServiceImp) loginManager.login("notFound@gmail.com","password2", ClientType.COMPANY);
+        }catch (GrouponGenerateException exception){
+            System.out.println(exception.getMessage());
+        }
+
+        companyService = (CompanyServiceImp) loginManager.login("company2@gmail.com","password2", ClientType.COMPANY);
+
+
+        //companyService.setCompanyId(2);
         System.out.println("\n------------------------------ Get company 2 details  -------------------------");
 
-        Optional<Company> company2 = companyService.getCompanyDetails();
+        Optional<Company> company2 = companyService.getCompanyDetails(companyId);
         System.out.println(company2.get());
 
         Coupon coupon1 = Coupon.builder()
@@ -73,38 +91,41 @@ public class CompanyServiceTest implements CommandLineRunner {
 
         System.out.println("\n------------------------------ Add company's coupon  -------------------------");
         System.out.println(coupon1);
-        companyService.addCoupon(coupon1);
+        companyService.addCoupon(companyId,coupon1);
         System.out.println(coupon2);
-        companyService.addCoupon(coupon2);
+        companyService.addCoupon(companyId,coupon2);
         System.out.println(coupon5);
-        companyService.addCoupon(coupon5);
+        companyService.addCoupon(companyId,coupon5);
+
+        PrintCompanyInfo(companyId);
+
 
         System.out.println("\n------------------------------ Add already existing company's coupon  ------------");
         try{
             System.out.println(coupon1);
-            companyService.addCoupon(coupon1);
+            companyService.addCoupon(companyId,coupon1);
         }catch (GrouponGenerateException exception){
             System.out.println(exception.getMessage());
         }
 
         System.out.println("\n------------------------------ Get coupon by FOOD category------------");
-        List<Coupon> foodCoupon = companyService.getCompanyCouponsByCategory(Category.FOOD);
+        List<Coupon> foodCoupon = companyService.getCompanyCouponsByCategory(companyId,Category.FOOD);
         foodCoupon.forEach(System.out::println);
 
         System.out.println("\n--------------------Set food coupon expired date 2021-01-01 ------------");
         Coupon couponToUpdate = foodCoupon.stream().findFirst().get();
         System.out.println(couponToUpdate);
         couponToUpdate.setEndDate(LocalDate.of(2021, 01, 1));
-        companyService.updateCoupon(couponToUpdate);
+        companyService.updateCoupon(companyId,couponToUpdate);
 
         System.out.println("\n------------------------------ Get all coupons company 2-----------------------");
-        companyService.getCompanyCoupons().forEach(System.out::println);
+        companyService.getCompanyCoupons(companyId).forEach(System.out::println);
 
-        adminServiceImp.updateCompany(companyService.getCompanyId(), companyService.getCompanyDetails().get());
+        adminService.updateCompany(companyService.getCompanyDetails(companyId).get());
 
-        companyService.setCompanyId(3);
+        companyId = 3;
         System.out.println("\n------------------------------ Get company 3 details  -------------------------");
-        Optional<Company> company3 = companyService.getCompanyDetails();
+        Optional<Company> company3 = companyService.getCompanyDetails(companyId);
         System.out.println(company3.get());
 
         Coupon coupon3 = Coupon.builder()
@@ -142,9 +163,9 @@ public class CompanyServiceTest implements CommandLineRunner {
 
         System.out.println("\n------------------------------ Add company3's coupon  -------------------------");
         System.out.println(coupon3);
-        companyService.addCoupon(coupon3);
+        companyService.addCoupon(companyId, coupon3);
         System.out.println(coupon4);
-        companyService.addCoupon(coupon4);
+        companyService.addCoupon(companyId, coupon4);
 
         System.out.println("\n------------------------------ Get coupon by price = 15------------");
         List<Coupon> foodByPrice = companyService.getCompanyCoupons(15);
@@ -154,22 +175,32 @@ public class CompanyServiceTest implements CommandLineRunner {
         System.out.println("\n------------------------------ Update amount to 5---------");
         foodByPrice.stream().forEach(coupon -> coupon.setPrice(20));
         System.out.println("\n------------------------------ Update price to 20---------");
-        foodByPrice.stream().forEach(coupon -> companyService.updateCoupon(coupon));
+        foodByPrice.stream().forEach(coupon -> companyService.updateCoupon(companyId,coupon));
 
         System.out.println("\n------------------------------ ADD COUPON WITH SAME TITLE----------");
-        companyService.addCoupon(couponCompany2);
-        List<Coupon> electricityCouponList = companyService.getCompanyCouponsByCategory(Category.ELECTRICITY);
+        companyService.addCoupon(companyId, couponCompany2);
+        List<Coupon> electricityCouponList = companyService.getCompanyCouponsByCategory(companyId, Category.ELECTRICITY);
         System.out.println("\n------------------------------ coupon added-------------------------");
         electricityCouponList.forEach(System.out::println);
         System.out.println("\n------------------------------ Get all coupons company 3-----------------------");
-        companyService.getCompanyCoupons().forEach(System.out::println);
+        companyService.getCompanyCoupons(companyId).forEach(System.out::println);
         System.out.println("\n------------------------------ delete electricity coupon ---------");
         electricityCouponList.forEach(coupon -> companyService.deleteCoupon(coupon.getId()));
 
         System.out.println("\n------------------------------ Get all coupons company 3-----------------------");
-        companyService.getCompanyCoupons().forEach(System.out::println);
+        companyService.getCompanyCoupons(companyId).forEach(System.out::println);
+
+        PrintCompanyInfo(companyId);
 
 
 
+    }
+
+    private void PrintCompanyInfo(int companyId) {
+        Optional<Company> company;
+        System.out.println("\n------------------------------ Get company details after purchases------");
+        company = Optional.of(companyService.getCompanyDetails(companyId).get());
+        System.out.println(company.get());
+        company.get().getCoupons().forEach(System.out::println);
     }
 }
