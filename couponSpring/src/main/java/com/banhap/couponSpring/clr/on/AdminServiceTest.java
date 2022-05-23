@@ -27,14 +27,23 @@ public class AdminServiceTest implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
+        Company company1 = Company.builder().name("company1").email("company1@gmail.com").password("password1").build();
+        Company company2 = Company.builder().name("company2").email("company2@gmail.com").password("password2").build();
+        Company company3 = Company.builder().name("company3").email("company3@gmail.com").password("password3").build();
+        Company company4 = Company.builder().name("company4").email("company4@gmail.com").password("password4").build();
+
         adminService = (AdminService) loginManager.login("admin@mail.com", "admin", ClientTypeEnum.ADMINISTRATOR);
+        adminService.addCompany(company1);
+        adminService.addCompany(company2);
+        adminService.addCompany(company3);
+        adminService.addCompany(company4);
 
         adminService.getAllCompanies().forEach(System.out::println);
         // negative test add existing company
         System.out.println("\n------------------------------ add existing company-------------------------");
-        Company company1 = Company.builder().name("company1").email("company1@gmail.com").password("password1").build();
+        Company companyExisting = Company.builder().name("company1").email("company1@gmail.com").password("password1").build();
         try{
-            adminService.addCompany(company1);
+            adminService.addCompany(companyExisting);
         }catch (CouponGenerateException exception){
             System.out.println(exception.getMessage());
         }

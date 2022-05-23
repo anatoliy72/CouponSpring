@@ -5,6 +5,10 @@ import com.banhap.couponSpring.model.Company;
 import com.banhap.couponSpring.beans.Coupon.Coupon;
 import com.banhap.couponSpring.exception.ErrMessage;
 import com.banhap.couponSpring.exception.CouponGenerateException;
+import com.banhap.couponSpring.model.Customer;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,6 +16,8 @@ import java.util.Optional;
 
 @Service
 public class CompanyServiceImp extends ClientService implements CompanyService{
+
+
 
     @Override
     public void addCoupon(int companyId, Coupon coupon) throws CouponGenerateException {
@@ -100,6 +106,16 @@ public class CompanyServiceImp extends ClientService implements CompanyService{
         return companyRepository.existsByEmailAndPassword(email, password);
     }
 
+    @Override
+    public Optional<Company> findByEmail(String email) {
+        return companyRepository.findByEmail(email);
+    }
+
+    @Override
+    public BCryptPasswordEncoder getPasswordEncoder() {
+        return passwordEncoder();
+    }
+
     private Coupon getCoupon(int couponId) throws CouponGenerateException {
         Coupon couponDb = couponRepository.findById(couponId)
                 .orElseThrow(() -> new CouponGenerateException(ErrMessage.ID_NOT_FOUND));
@@ -108,6 +124,14 @@ public class CompanyServiceImp extends ClientService implements CompanyService{
 
     @Override
     public Optional<Company> login(String email, String password) throws CouponGenerateException {
-        return Optional.ofNullable(companyRepository.findByEmailAndPassword(email, password).orElseThrow(() -> new CouponGenerateException(ErrMessage.LOGIN_ERROR)));
+        String encodedPassword  = passwordEncoder().encode(password);
+        System.out.println("Password encoded " + encodedPassword );
+        Company company = this.companyRepository.findByEmail(email).orElseThrow(() -> new CouponGenerateException(ErrMessage.LOGIN_ERROR));
+        if (passwordEncoder().matches(password, company.getPassword())){
+            System.out.println("password matched");
+            return  Optional.ofNullable(company);
+        }else {
+            throw new CouponGenerateException(ErrMessage.PASSWORD_IS_NOT_CORRECT);
+        }
     }
 }

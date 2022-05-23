@@ -7,10 +7,12 @@ import com.banhap.couponSpring.beans.Coupon.Coupon;
 import com.banhap.couponSpring.exception.ErrMessage;
 import com.banhap.couponSpring.exception.CouponGenerateException;
 import com.banhap.couponSpring.enums.CategoryEnum;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import validator.CustomerValidator;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -83,13 +85,32 @@ public class CustomerServiceImp extends ClientService implements CustomerService
     }
 
     @Override
+    public Optional<Customer> findByEmail(String email) throws CouponGenerateException {
+        return this.customerRepository.findByEmail(email);
+    }
+
+    @Override
     public boolean existsByEmailAndPassword(String email, String password) {
-        return this.customerRepository.existsByEmailAndPassword(email, password);
+
+        return this.customerRepository.existsByEmailAndPassword(email, passwordEncoder().encode(password));
+    }
+
+    @Override
+    public BCryptPasswordEncoder getPasswordEncoder() {
+        return passwordEncoder();
     }
 
     @Override
     public Optional<Customer> login(String email, String password) throws CouponGenerateException {
-        return Optional.ofNullable(this.customerRepository.findByEmailAndPassword(email, password).orElseThrow(() -> new CouponGenerateException(ErrMessage.LOGIN_ERROR)));
+        String encodedPassword  = passwordEncoder().encode(password);
+        System.out.println("Password encoded " + encodedPassword );
+        Customer customer = this.customerRepository.findByEmail(email).orElseThrow(() -> new CouponGenerateException(ErrMessage.LOGIN_ERROR));
+        if (passwordEncoder().matches(password, customer.getPassword())){
+            System.out.println("password matched");
+            return  Optional.ofNullable(customer);
+        }else {
+            throw new CouponGenerateException(ErrMessage.PASSWORD_IS_NOT_CORRECT);
+        }
 
     }
 }

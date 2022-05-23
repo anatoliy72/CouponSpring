@@ -22,18 +22,18 @@ import java.util.Optional;
 public class CompanyServiceTest implements CommandLineRunner {
 
     @Autowired
-    CompanyServiceImp companyService;
+    private CompanyServiceImp companyService;
     @Autowired
-    AdminService adminService;
+    private AdminService adminService;
     @Autowired
-    LoginManager loginManager;
+    private LoginManager loginManager;
     int companyId = 0;
 
     @Override
     public void run(String... args) throws Exception {
 
         companyId = 2;
-        System.out.println("\n------------------------------ error on company login--------------------------");
+        System.out.println("\n------------------------------ error company login--------------------------");
         try{
             companyService = (CompanyServiceImp) loginManager.login("notFound@gmail.com","password2", ClientTypeEnum.COMPANY);
         }catch (CouponGenerateException exception){
@@ -45,7 +45,6 @@ public class CompanyServiceTest implements CommandLineRunner {
 
         //companyService.setCompanyId(2);
         System.out.println("\n------------------------------ Get company 2 details  -------------------------");
-
         Optional<Company> company2 = companyService.getCompanyDetails(companyId);
         System.out.println(company2.get());
 
@@ -160,22 +159,28 @@ public class CompanyServiceTest implements CommandLineRunner {
         System.out.println(coupon4);
         companyService.addCoupon(companyId, coupon4);
 
-        System.out.println("\n------------------------------ Get coupon by price = 15------------");
-        List<Coupon> foodByPrice = companyService.getCompanyCoupons(15);
-        foodByPrice.forEach(System.out::println);
+        companyId = 2;
+        System.out.println("\n------------------------------ Get all company coupons-company id = 2-----------");
+        List<Coupon> companyCoupons = companyService.getCompanyCoupons(companyId);
+        companyCoupons.forEach(System.out::println);
+        System.out.println("\n------------------------------ Get all company coupons-company less than price <= 100---");
+        List<Coupon> couponsByPrice = companyService.getCompanyCouponsByPrice(companyId, 100);
+        couponsByPrice.forEach(System.out::println);
         System.out.println("\n------------------------------ Update amount and price---------");
-        foodByPrice.stream().forEach(coupon -> coupon.setAmount(5));
+        couponsByPrice.stream().forEach(coupon -> coupon.setAmount(5));
         System.out.println("\n------------------------------ Update amount to 5---------");
-        foodByPrice.stream().forEach(coupon -> coupon.setPrice(20));
+        couponsByPrice.stream().forEach(coupon -> coupon.setPrice(20));
         System.out.println("\n------------------------------ Update price to 20---------");
-        foodByPrice.stream().forEach(coupon -> {
+        couponsByPrice.stream().forEach(coupon -> {
             try {
+                coupon.setPrice(20);
                 companyService.updateCoupon(companyId,coupon);
             } catch (CouponGenerateException e) {
                 e.printStackTrace();
             }
         });
 
+        companyId = 3;
         System.out.println("\n------------------------------ ADD COUPON WITH SAME TITLE----------");
         companyService.addCoupon(companyId, couponCompany2);
         List<Coupon> electricityCouponList = companyService.getCompanyCouponsByCategory(companyId, CategoryEnum.ELECTRICITY);

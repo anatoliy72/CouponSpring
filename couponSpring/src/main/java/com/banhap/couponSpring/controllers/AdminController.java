@@ -3,6 +3,7 @@ package com.banhap.couponSpring.controllers;
 import com.banhap.couponSpring.model.Company;
 import com.banhap.couponSpring.exception.ErrMessage;
 import com.banhap.couponSpring.exception.CouponGenerateException;
+import com.banhap.couponSpring.model.Customer;
 import com.banhap.couponSpring.services.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,9 +19,39 @@ public class AdminController {
 
     private final AdminService adminService;
 
-    @GetMapping("/company/")
+    @PostMapping("/customer/add")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void addCustomer(@RequestBody Customer customer) throws CouponGenerateException{
+        adminService.addCustomer(customer);
+    }
+
+    @PutMapping("/customer/update")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateCustomer(@RequestBody Customer customer) throws CouponGenerateException {
+        adminService.updateCustomer(customer);
+    }
+
+    @DeleteMapping("/customer/delete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCustomer(@RequestParam(name = "customerId") int customerId) throws CouponGenerateException {
+        adminService.deleteCompany(customerId);
+    }
+
+    @GetMapping("/customers/")
     @ResponseStatus(HttpStatus.OK)
-    public List<Company> getCompanies() throws CouponGenerateException {
+    public List<Customer> customerList() throws CouponGenerateException {
+        return adminService.getAllCustomers();
+    }
+
+    @GetMapping("/customer/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public Customer getCustomer(@PathVariable(name = "id") int customerId) throws CouponGenerateException {
+        return adminService.getOneCustomers(customerId).orElseThrow(()-> new CouponGenerateException(ErrMessage.ID_NOT_FOUND));
+    }
+
+    @GetMapping("/companies/")
+    @ResponseStatus(HttpStatus.OK)
+    public List<Company> companyList() throws CouponGenerateException {
         return adminService.getAllCompanies();
     }
 
@@ -33,6 +64,7 @@ public class AdminController {
     @PostMapping("/company/add")
     @ResponseStatus(HttpStatus.CREATED)
     public void addCompany(@RequestBody Company company) throws CouponGenerateException {
+
         adminService.addCompany(company);
     }
 

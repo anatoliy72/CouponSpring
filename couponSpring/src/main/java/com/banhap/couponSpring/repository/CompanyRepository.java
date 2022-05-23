@@ -20,7 +20,9 @@ public interface CompanyRepository extends JpaRepository<Company, Integer> {
     boolean existsByName(String name);
     boolean existsByIdAndName(int companyId, String companyName);
     boolean existsByEmailAndPassword(String email, String password);
+    // deprecated
     Optional<Company> findByEmailAndPassword(String email, String password);
+    Optional<Company> findByEmail(String email);
     @Transactional
     @Modifying
     @Query(value = "DELETE FROM groupons.customers_coupons cc " +

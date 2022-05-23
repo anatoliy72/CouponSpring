@@ -19,15 +19,12 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     @Query(value ="DELETE FROM groupons.customers_coupons cc " +
                   "where cc.customer_id = :customerId and cc.coupons_id > 0;", nativeQuery = true)
     void deleteHistoryPurchasedCouponsByCustomerId(@Param("customerId") int customerId);
-
     boolean existsByEmail(String customerEmail);
-    boolean existsByIdAndEmail(int id, String customerEmail);
     boolean existsByEmailAndPassword(String email, String password);
 
-
-
     Optional<Customer> findByEmail(String customerEmail);
-    Optional<Customer> findByEmailAndPassword(String email, String password);
 
+    // deprecated - login by encrypted password
+    Optional<Customer> findByEmailAndPassword(String email, String password);
 
 }

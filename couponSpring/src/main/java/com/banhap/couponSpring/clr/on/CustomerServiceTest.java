@@ -22,15 +22,15 @@ import java.util.Optional;
 @Order(4)
 public class CustomerServiceTest implements CommandLineRunner {
     @Autowired
-    CustomerServiceImp customerService;
+    private CustomerServiceImp customerService;
     @Autowired
-    CompanyServiceImp companyService;
+    private CompanyServiceImp companyService;
 
     @Autowired
-    LoginManager loginManager;
+    private LoginManager loginManager;
 
     @Autowired
-    AdminService adminService;
+    private AdminService adminService;
 
     int customerId, companyId = 0;
 
@@ -67,9 +67,8 @@ public class CustomerServiceTest implements CommandLineRunner {
         System.out.println("\n------------------deleting- customer " + customer1.get());
         customerId = customer1.get().getId();
         adminService.deleteCustomer(customer1.get());
-        System.out.println("\n------------------------------ gel all customer's coupon---------------------");
+        System.out.println("\n------------------------------ retrieve all customer's coupon---------------------");
         try{
-
             customerService.getCustomerCoupon(customerId).forEach(System.out::println);
         }catch (Exception e){
             System.out.println("\n---------------------------exception--- " + e.getMessage());

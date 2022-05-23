@@ -1,4 +1,4 @@
-package com.banhap.couponSpring.clr.on;
+package com.banhap.couponSpring.clr.off;
 
 import com.banhap.couponSpring.model.Company;
 import com.banhap.couponSpring.repository.CompanyRepository;

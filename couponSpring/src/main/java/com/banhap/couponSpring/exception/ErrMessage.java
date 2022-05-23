@@ -21,7 +21,8 @@ public enum ErrMessage {
     ID_UPDATE ("ID update not allowed"),
     GLOBAL_EXCEPTION ("Global exception"),
     EMAIL_OR_PASSWORD_UNCORRECTED("Email_or_password_uncorrected"),
-    PASSWORD_ALREADY_EXISTS ("PASSWORD already exists");
+    PASSWORD_ALREADY_EXISTS ("PASSWORD already exists"),
+    PASSWORD_IS_NOT_CORRECT ("PASSWORD IS NOT CORRECT");
 
     private  String msg;
 
